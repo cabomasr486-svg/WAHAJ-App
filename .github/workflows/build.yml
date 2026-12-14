@@ -17,16 +17,18 @@ jobs:
           java-version: 17
       - name: Install Capacitor
         run: |
+          mkdir -p www
+          cp index.html www/index.html
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init WAHAJ com.galal.wahaj --web-dir=.
+          npx cap init WAHAJ com.galal.wahaj --web-dir=www
           npx cap add android
           npx cap sync android
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
