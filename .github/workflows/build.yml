@@ -21,6 +21,11 @@ jobs:
           cp index.html www/index.html
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install -D @capacitor/assets
+          mkdir -p resources
+          cp icon-512.png resources/icon.png
+          cp icon-512.png resources/splash.png
+          npx @capacitor/assets generate --iconBackgroundColor '#07120e' --splashBackgroundColor '#07120e'
           npx cap init WAHAJ com.galal.wahaj --web-dir=www
           npx cap add android
           npx cap sync android
