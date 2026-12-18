@@ -19,38 +19,18 @@ jobs:
       run: |
         mkdir -p www
         cp index.html www/index.html
+        cp *.html www/ 2>/dev/null || true
+        cp *.js www/ 2>/dev/null || true
         sed -i "s/schedule:/sound:'salli.mp3',schedule:/g" www/index.html
+        for f in www/*.html www/*.js; do sed -i "s/8 مارس/8 فبراير/g; s/9 مارس/9 فبراير/g; s/10 مارس/10 فبراير/g; s/11 مارس/11 فبراير/g; s/12 مارس/12 فبراير/g; s/13 مارس/13 فبراير/g; s/14 مارس/14 فبراير/g; s/15 مارس/15 فبراير/g; s/16 مارس/16 فبراير/g; s/17 مارس/17 فبراير/g; s/18 مارس/18 فبراير/g; s/19 مارس/19 فبراير/g; s/20 مارس/20 فبراير/g; s/21 مارس/21 فبراير/g; s/22 مارس/22 فبراير/g; s/23 مارس/23 فبراير/g; s/24 مارس/24 فبراير/g; s/25 مارس/25 فبراير/g; s/26 مارس/26 فبراير/g; s/27 مارس/27 فبراير/g; s/28 مارس/28 فبراير/g; s/29 مارس/1 مارس/g; s/30 مارس/2 مارس/g; s/31 مارس/3 مارس/g" "$f"; done
+        for f in www/*.html www/*.js; do sed -i "s/1 أبريل/4 مارس/g; s/2 أبريل/5 مارس/g; s/3 أبريل/6 مارس/g; s/4 أبريل/7 مارس/g; s/5 أبريل/8 مارس/g; s/6 أبريل/9 مارس/g" "$f"; done
         python3 -c "
-        import re
-        from datetime import date, timedelta
         p='www/index.html'
         t=open(p,encoding='utf-8').read()
-        # 1- صلح إمساكية رمضان 2027: رجع التواريخ 28 يوم (مارس 8 -> فبراير 8)
-        def fix_date(m):
-          day=int(m.group(1)); mon=m.group(2)
-          month_num=3 if 'مارس' in mon else 4 if 'أبريل' in mon or 'ابريل' in mon else 3
-          d=date(2027,month_num,day)-timedelta(days=28)
-          new_mon='فبراير' if d.month==2 else 'مارس'
-          return f'{d.day} {new_mon}'
-        # بيدور على أي تاريخ جنب رمضان: زي 8 مارس
-        t=re.sub(r'(\d+)\s+(مارس|أبريل|ابريل)', fix_date, t)
-        # 2- اطلب إذن الصوت + اخفي مربع التنبيهات كله
-        hide_js = '''<script>
-        document.addEventListener('DOMContentLoaded', function(){
-          if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications){
-            window.Capacitor.Plugins.LocalNotifications.requestPermissions();
-          }
-          document.querySelectorAll('button').forEach(function(btn){
-            if((btn.textContent||'').includes('جرب:')){
-              var el=btn;
-              for(var i=0;i<5;i++){ el=el.parentElement; if(!el) break; var txt=el.textContent||''; if(txt.includes('التنبيهات الصوتية') && txt.length<600){ el.style.display='none'; break; } }
-            }
-          });
-        });
-        </script>'''
+        hide_js='<script>document.addEventListener(\"DOMContentLoaded\",function(){if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications){window.Capacitor.Plugins.LocalNotifications.requestPermissions();}document.querySelectorAll(\"button\").forEach(function(btn){if((btn.textContent||\"\").includes(\"جرب:\")){var el=btn;for(var i=0;i<5;i++){el=el.parentElement;if(!el)break;var txt=el.textContent||\"\";if(txt.includes(\"التنبيهات الصوتية\")&&txt.length<600){el.style.display=\"none\";break;}}}});});</script>'
         t=t.replace('</body>', hide_js + '</body>')
         open(p,'w',encoding='utf-8').write(t)
-        print('ramadan fixed to Feb 8')
+        print('fixed all files')
         "
         npm init -y
         npm install @capacitor/core@6.2.2 @capacitor/cli@6.2.2 @capacitor/android@6.2.2 @capacitor/local-notifications@6.0.0
