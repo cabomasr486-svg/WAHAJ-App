@@ -21,13 +21,27 @@ jobs:
         cp index.html www/index.html
         sed -i "s/schedule:/sound:'salli.mp3',schedule:/g" www/index.html
         python3 -c "
-        import re
         p='www/index.html'
         t=open(p,encoding='utf-8').read()
-        t=t.replace('</head>', '<style>[data-voice-card]{display:none!important}</style></head>')
-        t=re.sub(r'(<div[^>]*>)([^<]*التنبيهات الصوتية)', r'<div data-voice-card style=\"display:none!important\">\\2', t, count=1)
+        hide_js = '''<script>
+        document.addEventListener('DOMContentLoaded', function(){
+          // اطلب إذن الإشعارات والصوت أول ما التطبيق يفتح
+          if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications){
+            window.Capacitor.Plugins.LocalNotifications.requestPermissions().then(function(r){ console.log('perm', r); });
+          }
+          // اخفي مربع التنبيهات الصوتية من الشكل بس
+          document.querySelectorAll('div,section,article').forEach(function(el){
+            if(el.textContent && el.textContent.includes('التنبيهات الصوتية')){
+              if(el.querySelector('button') || el.textContent.includes('جرب:')){
+                el.style.display='none';
+              }
+            }
+          });
+        });
+        </script>'''
+        t=t.replace('</body>', hide_js + '</body>')
         open(p,'w',encoding='utf-8').write(t)
-        print('voice card hidden, logic kept')
+        print('perm + hide injected')
         "
         npm init -y
         npm install @capacitor/core@6.2.2 @capacitor/cli@6.2.2 @capacitor/android@6.2.2 @capacitor/local-notifications@6.0.0
@@ -39,7 +53,6 @@ jobs:
         npx cap add android
         npx cap sync android
         npx @capacitor/assets generate --iconBackgroundColor '#07120e' --splashBackgroundColor '#07120e'
-        npx cap sync android
         npx cap sync android
         mkdir -p android/app/src/main/res/raw
         cp *.mp3 android/app/src/main/res/raw/ || true
