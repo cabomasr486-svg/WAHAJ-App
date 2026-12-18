@@ -21,33 +21,36 @@ jobs:
         cp index.html www/index.html
         sed -i "s/schedule:/sound:'salli.mp3',schedule:/g" www/index.html
         python3 -c "
+        import re
+        from datetime import date, timedelta
         p='www/index.html'
         t=open(p,encoding='utf-8').read()
+        # 1- صلح إمساكية رمضان 2027: رجع التواريخ 28 يوم (مارس 8 -> فبراير 8)
+        def fix_date(m):
+          day=int(m.group(1)); mon=m.group(2)
+          month_num=3 if 'مارس' in mon else 4 if 'أبريل' in mon or 'ابريل' in mon else 3
+          d=date(2027,month_num,day)-timedelta(days=28)
+          new_mon='فبراير' if d.month==2 else 'مارس'
+          return f'{d.day} {new_mon}'
+        # بيدور على أي تاريخ جنب رمضان: زي 8 مارس
+        t=re.sub(r'(\d+)\s+(مارس|أبريل|ابريل)', fix_date, t)
+        # 2- اطلب إذن الصوت + اخفي مربع التنبيهات كله
         hide_js = '''<script>
         document.addEventListener('DOMContentLoaded', function(){
           if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications){
             window.Capacitor.Plugins.LocalNotifications.requestPermissions();
           }
-          // لاقي زرار جرب، واطلع للأب الصغير اللي فيه العنوان بس، واخفيه
           document.querySelectorAll('button').forEach(function(btn){
             if((btn.textContent||'').includes('جرب:')){
-              var el = btn;
-              for(var i=0;i<5;i++){
-                el = el.parentElement;
-                if(!el) break;
-                var txt = el.textContent || '';
-                if(txt.includes('التنبيهات الصوتية') && txt.length < 600){
-                  el.style.display='none';
-                  break;
-                }
-              }
+              var el=btn;
+              for(var i=0;i<5;i++){ el=el.parentElement; if(!el) break; var txt=el.textContent||''; if(txt.includes('التنبيهات الصوتية') && txt.length<600){ el.style.display='none'; break; } }
             }
           });
         });
         </script>'''
         t=t.replace('</body>', hide_js + '</body>')
         open(p,'w',encoding='utf-8').write(t)
-        print('whole voice card hidden safely')
+        print('ramadan fixed to Feb 8')
         "
         npm init -y
         npm install @capacitor/core@6.2.2 @capacitor/cli@6.2.2 @capacitor/android@6.2.2 @capacitor/local-notifications@6.0.0
