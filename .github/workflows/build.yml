@@ -24,8 +24,8 @@ jobs:
         npm install @capacitor/core@6.2.2 @capacitor/cli@6.2.2 @capacitor/android@6.2.2 @capacitor/local-notifications@6.0.0
         npm install -D @capacitor/assets@3.0.1
         mkdir -p resources
-        cp icon-512.png resources/icon.png
-        cp icon-512.png resources/splash.png
+        pip install pillow
+        python3 -c "from PIL import Image; im=Image.open('icon-512.png').convert('RGB').resize((512,512)); im.save('resources/icon.png'); im.save('resources/splash.png')"
         npx @capacitor/assets generate --iconBackgroundColor '#07120e' --splashBackgroundColor '#07120e'
         npx cap init WAHAJ com.galal.wahaj --web-dir=www
         npx cap add android
