@@ -24,9 +24,7 @@ jobs:
         import re
         p='www/index.html'
         t=open(p,encoding='utf-8').read()
-        # اخفي كارت التنبيهات الصوتية من الشكل بس، وخلي الكود شغال
         t=t.replace('</head>', '<style>[data-voice-card]{display:none!important}</style></head>')
-        # حط علامة على الكارت عشان نخفيه
         t=re.sub(r'(<div[^>]*>)([^<]*التنبيهات الصوتية)', r'<div data-voice-card style=\"display:none!important\">\\2', t, count=1)
         open(p,'w',encoding='utf-8').write(t)
         print('voice card hidden, logic kept')
@@ -37,9 +35,10 @@ jobs:
         mkdir -p resources
         pip install pillow
         python3 -c "from PIL import Image; im=Image.open('icon-512.png').convert('RGB').resize((512,512)); im.save('resources/icon.png'); im.save('resources/splash.png')"
-        npx @capacitor/assets generate --iconBackgroundColor '#07120e' --splashBackgroundColor '#07120e'
         npx cap init WAHAJ com.galal.wahaj --web-dir=www
         npx cap add android
+        npx cap sync android
+        npx @capacitor/assets generate --iconBackgroundColor '#07120e' --splashBackgroundColor '#07120e'
         npx cap sync android
         mkdir -p android/app/src/main/res/raw
         cp *.mp3 android/app/src/main/res/raw/ || true
