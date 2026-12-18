@@ -25,15 +25,21 @@ jobs:
         t=open(p,encoding='utf-8').read()
         hide_js = '''<script>
         document.addEventListener('DOMContentLoaded', function(){
-          // اطلب إذن الإشعارات والصوت أول ما التطبيق يفتح
           if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications){
-            window.Capacitor.Plugins.LocalNotifications.requestPermissions().then(function(r){ console.log('perm', r); });
+            window.Capacitor.Plugins.LocalNotifications.requestPermissions();
           }
-          // اخفي مربع التنبيهات الصوتية من الشكل بس
-          document.querySelectorAll('div,section,article').forEach(function(el){
-            if(el.textContent && el.textContent.includes('التنبيهات الصوتية')){
-              if(el.querySelector('button') || el.textContent.includes('جرب:')){
-                el.style.display='none';
+          // لاقي زرار جرب، واطلع للأب الصغير اللي فيه العنوان بس، واخفيه
+          document.querySelectorAll('button').forEach(function(btn){
+            if((btn.textContent||'').includes('جرب:')){
+              var el = btn;
+              for(var i=0;i<5;i++){
+                el = el.parentElement;
+                if(!el) break;
+                var txt = el.textContent || '';
+                if(txt.includes('التنبيهات الصوتية') && txt.length < 600){
+                  el.style.display='none';
+                  break;
+                }
               }
             }
           });
@@ -41,7 +47,7 @@ jobs:
         </script>'''
         t=t.replace('</body>', hide_js + '</body>')
         open(p,'w',encoding='utf-8').write(t)
-        print('perm + hide injected')
+        print('whole voice card hidden safely')
         "
         npm init -y
         npm install @capacitor/core@6.2.2 @capacitor/cli@6.2.2 @capacitor/android@6.2.2 @capacitor/local-notifications@6.0.0
