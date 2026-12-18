@@ -20,6 +20,17 @@ jobs:
         mkdir -p www
         cp index.html www/index.html
         sed -i "s/schedule:/sound:'salli.mp3',schedule:/g" www/index.html
+        python3 -c "
+        import re
+        p='www/index.html'
+        t=open(p,encoding='utf-8').read()
+        # اخفي كارت التنبيهات الصوتية من الشكل بس، وخلي الكود شغال
+        t=t.replace('</head>', '<style>[data-voice-card]{display:none!important}</style></head>')
+        # حط علامة على الكارت عشان نخفيه
+        t=re.sub(r'(<div[^>]*>)([^<]*التنبيهات الصوتية)', r'<div data-voice-card style=\"display:none!important\">\\2', t, count=1)
+        open(p,'w',encoding='utf-8').write(t)
+        print('voice card hidden, logic kept')
+        "
         npm init -y
         npm install @capacitor/core@6.2.2 @capacitor/cli@6.2.2 @capacitor/android@6.2.2 @capacitor/local-notifications@6.0.0
         npm install -D @capacitor/assets@3.0.1
