@@ -19,6 +19,7 @@ jobs:
       run: |
         mkdir -p www
         cp index.html www/index.html
+        sed -i "s/schedule:/sound:'salli.mp3',schedule:/g" www/index.html
         npm init -y
         npm install @capacitor/core@6.2.2 @capacitor/cli@6.2.2 @capacitor/android@6.2.2 @capacitor/local-notifications@6.0.0
         npm install -D @capacitor/assets@3.0.1
